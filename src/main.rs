@@ -26,6 +26,8 @@ use smithay_client_toolkit::{
 };
 use std::{
     collections::{HashMap, HashSet},
+    fs::{File, OpenOptions, TryLockError},
+    hash::{DefaultHasher, Hash, Hasher},
     path::PathBuf,
     time::{Duration, Instant},
 };
@@ -45,7 +47,23 @@ fn main() {
         std::process::exit(1)
     }
 }
+
+fn instance_lock() -> Result<Option<File>, Box<dyn std::error::Error>> {
+    let runtime = std::env::var_os("XDG_RUNTIME_DIR").ok_or("XDG_RUNTIME_DIR is unset")?;
+    let mut display_hash = DefaultHasher::new();
+    std::env::var_os("WAYLAND_DISPLAY").hash(&mut display_hash);
+    let path = PathBuf::from(runtime).join(format!("walltilted-{:016x}.lock", display_hash.finish()));
+    let file = OpenOptions::new().write(true).create(true).truncate(false).open(path)?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => Ok(None),
+        Err(TryLockError::Error(e)) => Err(e.into()),
+    }
+}
 fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(_instance_lock) = instance_lock()? else {
+        return Ok(());
+    };
     let cfg = Config::load()?;
     let files = wallpapers(&cfg.wallpaper_dir)?;
     let conn = Connection::connect_to_env()?;
