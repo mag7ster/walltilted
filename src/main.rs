@@ -134,6 +134,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         touchpad_scroll: ScrollFilter::default(),
         scroll_interval_ms: 60,
         intro_started: None,
+        closing: None,
         bar_cache: None,
     };
     queue.roundtrip(&mut app)?;
@@ -224,6 +225,7 @@ struct App {
     touchpad_scroll: ScrollFilter,
     scroll_interval_ms: u32,
     intro_started: Option<Instant>,
+    closing: Option<(Instant, f32)>,
     bar_cache: Option<(String, u32, glow::Texture)>,
 }
 impl App {
@@ -285,6 +287,9 @@ impl App {
         }
     }
     fn key(&mut self, event: KeyEvent) {
+        if self.closing.is_some() {
+            return;
+        }
         match event.keysym {
             Keysym::Escape => {
                 if self.search {
@@ -292,9 +297,14 @@ impl App {
                     self.query.clear();
                     self.refilter()
                 } else {
-                    self.exit = true
+                    let progress = self.intro_started.take().map_or(1., |started| {
+                        let t = (started.elapsed().as_secs_f32() / 0.52).min(1.);
+                        1. - (1. - t).powi(3)
+                    });
+                    self.closing = Some((Instant::now(), progress));
                 }
             }
+            Keysym::space if !self.search => self.apply(),
             Keysym::Return => {
                 if self.search {
                     self.search = false
@@ -403,7 +413,15 @@ impl App {
             }
         }
         let mut intro_active = false;
-        let intro_progress = if let Some(started) = self.intro_started {
+        let intro_progress = if let Some((started, from)) = self.closing {
+            let t = (started.elapsed().as_secs_f32() / 0.52).min(1.);
+            if t >= 1. {
+                self.exit = true;
+            } else {
+                intro_active = true;
+            }
+            from * (1. - t.powi(3))
+        } else if let Some(started) = self.intro_started {
             let t = (started.elapsed().as_secs_f32() / 0.52).min(1.);
             if t >= 1. {
                 self.intro_started = None;
@@ -415,7 +433,7 @@ impl App {
             1.
         };
         r.begin();
-        if intro_active {
+        if intro_active || self.closing.is_some() {
             let half = (self.width as f32 * 0.5 + self.height as f32 * 0.09) * intro_progress;
             r.reveal_cards(Some(half));
         }

@@ -38,7 +38,7 @@ Without Home Manager, configure the same settings in `~/.config/walltilted/confi
 
 - Left/Right or `h`/`l`: browse; hold an arrow key to scroll quickly.
 - Horizontal touchpad scroll or mouse wheel: browse.
-- `/`: search; Enter confirms the search or applies the selected wallpaper.
-- Escape: cancel search or close; click a card to select it, double-click to apply.
+- `/`: search; Enter confirms the search or applies the selected wallpaper. Space also applies the wallpaper when not searching.
+- Escape: cancel search or close with an animation; click a card to select it, double-click to apply.
 
 Wallpapers are applied through Noctalia; configure wallpaper transitions there.
