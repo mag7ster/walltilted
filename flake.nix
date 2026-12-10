@@ -29,7 +29,7 @@
     in {
       options.programs.walltilted = {
         enable = lib.mkEnableOption "wallpaper carousel";
-        package = lib.mkOption { type = lib.types.package; default = self.packages.${pkgs.system}.default; };
+        package = lib.mkOption { type = lib.types.package; default = self.packages.${pkgs.stdenv.hostPlatform.system}.default; };
         settings = lib.mkOption {
           default = {};
           description = "Wallpaper carousel configuration.";
