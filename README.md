@@ -9,6 +9,9 @@ A lightweight Wayland wallpaper picker with an animated carousel, written in Rus
 
 ## Run with Nix
 
+The default flake package downloads the prebuilt release for x86_64 or aarch64; Nix supplies the required libraries. To build from source instead, use `nix build .#walltilted-source`.
+For development, `nix develop` provides Rust and the system libraries needed to build the current source tree.
+
 ```sh
 nix run .
 ```

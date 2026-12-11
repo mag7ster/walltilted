@@ -7,7 +7,26 @@
   in {
     packages = eachSystem (pkgs: rec {
       default = walltilted;
-      walltilted = pkgs.rustPlatform.buildRustPackage {
+      walltilted = pkgs.stdenv.mkDerivation rec {
+        pname = "walltilted";
+        version = "0.1.0";
+        src = pkgs.fetchurl {
+          url = "https://github.com/mag7ster/walltilted/releases/download/v${version}/walltilted-v${version}-linux-${pkgs.stdenv.hostPlatform.parsed.cpu.name}.tar.gz";
+          hash = {
+            x86_64-linux = "sha256-HclmZ9dOoWeQIA5rzP9WWlm9qZ69bIL+pyKI1bisQ6Q=";
+            aarch64-linux = "sha256-L6X+hxE5sjqTztX+WadhtG707Ma3Ilt5OqW4MMEH4Tc=";
+          }.${pkgs.stdenv.hostPlatform.system};
+        };
+        nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.makeWrapper ];
+        buildInputs = [ pkgs.wayland pkgs.libxkbcommon pkgs.stdenv.cc.cc.lib ];
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 walltilted "$out/bin/walltilted"
+          runHook postInstall
+        '';
+        postFixup = ''wrapProgram "$out/bin/walltilted" --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland pkgs.libxkbcommon ]}'';
+      };
+      walltilted-source = pkgs.rustPlatform.buildRustPackage {
         pname = "walltilted";
         version = "0.1.0";
         src = nixpkgs.lib.cleanSource self;
