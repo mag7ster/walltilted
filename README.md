@@ -42,3 +42,13 @@ Without Home Manager, configure the same settings in `~/.config/walltilted/confi
 - Escape: cancel search or close with an animation; click a card to select it, double-click to apply.
 
 Wallpapers are applied through Noctalia; configure wallpaper transitions there.
+
+## Linux release archives
+
+Download the archive for your architecture from GitHub Releases and extract it. Move `walltilted` to a directory in your `PATH`, such as `~/.local/bin`:
+
+```sh
+install -Dm755 walltilted ~/.local/bin/walltilted
+```
+
+The release binaries are built on Ubuntu 22.04 and dynamically link to system libraries, including Wayland and xkbcommon. An EGL/OpenGL ES implementation and Noctalia must also be installed. The binary requires a compatible glibc; it is not a standalone bundle.
